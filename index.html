@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ИС 2026/27 — Сайт 02: Литературная база и Арена тестов</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/library.css" />
+  <link rel="stylesheet" href="css/practice.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">САЙТ 02</span>
+        <div>
+          <h1>Литературный штаб ИС</h1>
+          <p class="subtitle">Аргументы произведений • 22 блока ФИПИ • Тесты и Gemini AI</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-btn active" data-tab="dashboard">1. Штаб</button>
+        <button class="nav-btn" data-tab="library">2. Библиотека</button>
+        <button class="nav-btn" data-tab="pairs">3. Матрица пар</button>
+        <button class="nav-btn" data-tab="flashcards">4. Флеш-карточки</button>
+        <button class="nav-btn" data-tab="quiz">5. Арена тестов</button>
+      </nav>
+
+      <button id="open-api-modal-btn" class="api-btn" title="Настройка ключа Gemini API" style="display: none;">
+        <span id="api-status-dot" class="status-dot"></span>
+        <span id="api-status-text">Gemini API</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- ВКЛАДКА 1: ШТАБ ПОДГОТОВКИ -->
+    <section id="tab-dashboard" class="tab-panel active">
+      <div class="panel-header">
+        <div>
+          <h2>Штаб подготовки к Итоговому сочинению</h2>
+          <p class="muted">Отмечай изученные книги в библиотеке или сдавай по ним мини-зачёты — карта покрытия экзамена обновится автоматически.</p>
+        </div>
+        <button id="dash-golden-toggle" class="btn-primary">Открыть «Золотой минимум» (7 коротких книг)</button>
+      </div>
+
+      <div id="dash-stats" class="stats-grid"></div>
+      <div id="dash-next-book" class="next-book-banner"></div>
+
+      <h3 class="section-heading">Карта покрытия всех 22 тематических блоков ФИПИ</h3>
+      <p class="muted small mb-16">Зелёным отмечены блоки, для которых в твоей базе уже есть минимум одно изученное произведение. Нажми на любой блок, чтобы открыть подходящие книги.</p>
+      <div id="dash-matrix" class="fipi-matrix"></div>
+    </section>
+
+    <!-- ВКЛАДКА 2: БИБЛИОТЕКА ПРОИЗВЕДЕНИЙ -->
+    <section id="tab-library" class="tab-panel">
+      <!-- Каталог -->
+      <div id="lib-catalog-view">
+        <div class="panel-header">
+          <div>
+            <h2>Библиотека универсальных произведений</h2>
+            <p class="muted" id="lib-loaded-info">Загрузка базы произведений...</p>
+          </div>
+          <label class="toggle-chip">
+            <input type="checkbox" id="lib-golden-only" />
+            <span>Только «Золотой минимум»</span>
+          </label>
+        </div>
+
+        <div class="filters-panel">
+          <input type="text" id="lib-search" placeholder="Поиск по автору, названию, герою или теме..." />
+          <select id="lib-section-filter">
+            <option value="all">Все 3 раздела ФИПИ</option>
+            <option value="1">Раздел 1: Духовно-нравственные ориентиры</option>
+            <option value="2">Раздел 2: Семья, общество, Отечество</option>
+            <option value="3">Раздел 3: Природа и культура</option>
+          </select>
+          <select id="lib-category-filter">
+            <option value="all">Любой объём</option>
+            <option value="short">Короткие рассказы (10–40 мин)</option>
+            <option value="medium">Повести, пьесы, поэмы</option>
+            <option value="novel">Крупные романы</option>
+          </select>
+          <select id="lib-block-filter">
+            <option value="all">Все 22 блока тем</option>
+          </select>
+          <select id="lib-status-filter">
+            <option value="all">Любой статус</option>
+            <option value="todo">Ещё не изучено</option>
+            <option value="studied">Усвоено ✓</option>
+          </select>
+        </div>
+
+        <div id="lib-grid" class="books-grid"></div>
+      </div>
+
+      <!-- Детальная карточка книги -->
+      <div id="lib-detail-view" class="hidden">
+        <div class="detail-nav">
+          <button id="lib-back-btn" class="btn-secondary">← Вернуться в каталог</button>
+          <div id="lib-detail-actions"></div>
+        </div>
+        <div id="lib-detail-container"></div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 3: МАТРИЦА ПАР ДЛЯ 5-ГО АБЗАЦА -->
+    <section id="tab-pairs" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Матрица пар для 5-го абзаца (Сравнение аргументов)</h2>
+          <p class="muted">Готовые дуэты произведений с идеей мостика (3-й абзац) и формулой сопоставления (5-й абзац).</p>
+        </div>
+      </div>
+
+      <div class="filters-panel">
+        <input type="text" id="pairs-search" placeholder="Поиск по теме, герою или книге (например: честь, любовь, война)..." />
+        <select id="pairs-section-filter">
+          <option value="all">Все разделы ФИПИ</option>
+          <option value="1">Раздел 1: Духовно-нравственные ориентиры</option>
+          <option value="2">Раздел 2: Семья, общество, Отечество</option>
+          <option value="3">Раздел 3: Природа и культура</option>
+        </select>
+        <select id="pairs-type-filter">
+          <option value="all">Все типы связок</option>
+          <option value="contrast">Контраст (Герой vs Антигерой)</option>
+          <option value="complement">Дополнение (Сходство в разных условиях)</option>
+        </select>
+      </div>
+
+      <div id="pairs-grid" class="pairs-grid"></div>
+    </section>
+
+    <!-- ВКЛАДКА 4: ФЛЕШ-КАРТОЧКИ -->
+    <section id="tab-flashcards" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Флеш-карточки для быстрого запоминания</h2>
+          <p class="muted">10 минут в день, чтобы намертво запомнить имена героев, детали сюжета и ловушки К2.</p>
+        </div>
+        <button id="fc-reset-btn" class="btn-secondary">Сбросить прогресс колоды</button>
+      </div>
+
+      <div class="filters-panel">
+        <select id="fc-deck-select">
+          <option value="all">Все колоды вместе</option>
+          <option value="heroes">Колода 1: Авторы, книги и персонажи</option>
+          <option value="plot">Колода 2: Узнай книгу по сюжету</option>
+          <option value="traps">Колода 3: Ловушки на факты (защита К2)</option>
+        </select>
+        <select id="fc-scope-select">
+          <option value="all">По всем загруженным книгам</option>
+          <option value="studied">Только по моим изученным книгам</option>
+        </select>
+      </div>
+
+      <div class="fc-workspace">
+        <div class="fc-meta-bar">
+          <span id="fc-counter" class="pill">Карточка 0 из 0</span>
+          <span id="fc-known-count" class="muted small">Уверенно знаю: 0</span>
+        </div>
+
+        <div id="fc-card-scene" class="fc-scene">
+          <div id="fc-card" class="fc-card">
+            <div class="fc-face fc-front">
+              <div class="fc-badges">
+                <span id="fc-deck-badge" class="badge-soft">Колода</span>
+                <span id="fc-book-badge" class="badge-muted">Книга</span>
+              </div>
+              <div id="fc-front-text" class="fc-text">Загрузите файлы книг в папку data/books/, чтобы начать тренировку.</div>
+              <span class="fc-tap-hint">Нажми на карточку или кнопку «Перевернуть», чтобы увидеть ответ</span>
+            </div>
+            <div class="fc-face fc-back">
+              <div class="fc-badges">
+                <span class="badge-accent">Ответ и пояснение</span>
+              </div>
+              <div id="fc-back-text" class="fc-text"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fc-controls">
+          <button id="fc-flip-btn" class="btn-secondary">Перевернуть карточку</button>
+          <button id="fc-repeat-btn" class="btn-warn">Повторить ещё</button>
+          <button id="fc-know-btn" class="btn-accent">Помню уверенно ✓</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 5: АРЕНА ТЕСТОВ -->
+    <section id="tab-quiz" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Арена тестов и тренажёр с Gemini AI</h2>
+          <p class="muted">Выбери статический режим из встроенного банка или подключи Gemini API для бесконечной генерации и проверки свободных аргументов.</p>
+        </div>
+      </div>
+
+      <div class="quiz-modes-bar">
+        <button class="quiz-mode-btn active" data-qmode="static-facts">1. Сюжет и герои</button>
+        <button class="quiz-mode-btn" data-qmode="static-topics">2. Подбор под тему ФИПИ</button>
+        <button class="quiz-mode-btn" data-qmode="static-traps">3. Детектор ошибок К2</button>
+        <button class="quiz-mode-btn ai-tab" data-qmode="ai-generator">4. ИИ-генератор тестов</button>
+        <button class="quiz-mode-btn ai-tab" data-qmode="ai-blitz">5. ИИ-блиц (свободный ответ)</button>
+      </div>
+
+      <!-- Статические тесты -->
+      <div id="quiz-static-panel" class="card-box">
+        <div class="quiz-setup-row">
+          <div>
+            <label for="quiz-scope-select" class="small muted">Охват произведений:</label>
+            <select id="quiz-scope-select">
+              <option value="all">Все доступные книги</option>
+              <option value="studied">Только изученные книги</option>
+            </select>
+          </div>
+          <button id="quiz-start-btn" class="btn-primary">Начать тест (10 случайных вопросов)</button>
+        </div>
+        <div id="quiz-stage" class="quiz-stage">
+          <p class="muted">Нажми «Начать тест», чтобы запустить тренировку по выбранному режиму.</p>
+        </div>
+      </div>
+
+      <!-- ИИ-генератор тестов -->
+      <div id="quiz-ai-gen-panel" class="card-box hidden">
+        <h3>Бесконечный генератор тестов (Gemini API)</h3>
+        <p class="muted small mb-16">Нейросеть получает проверенный паспорт и пересказ выбранных книг из нашей базы как единственный источник фактов и создаёт свежие вопросы без выдумок.</p>
+
+        <div class="filters-panel">
+          <select id="ai-gen-book-select">
+            <option value="studied">По всем изученным книгам</option>
+            <option value="all">По случайным книгам из базы</option>
+          </select>
+          <select id="ai-gen-count">
+            <option value="5">5 вопросов</option>
+            <option value="8" selected>8 вопросов</option>
+            <option value="10">10 вопросов</option>
+          </select>
+          <select id="ai-gen-difficulty">
+            <option value="standard">Уровень: Стандартный (сюжет и герои)</option>
+            <option value="hardcore">Уровень: Хардкор (подвохи и мотивация)</option>
+          </select>
+          <button id="ai-gen-start-btn" class="btn-primary">Сгенерировать новый тест</button>
+        </div>
+
+        <div id="ai-gen-stage" class="quiz-stage"></div>
+      </div>
+
+      <!-- ИИ-блиц (свободный ответ) -->
+      <div id="quiz-ai-blitz-panel" class="card-box hidden">
+        <h3>Живой блиц-экзамен: проверь свой аргумент</h3>
+        <p class="muted small mb-16">Выбери реальную тему ФИПИ и за 2–5 предложений набросай, какую книгу возьмёшь, какой эпизод разберёшь и какой микровывод сделаешь. Gemini проверит ответ строго по критерию К2.</p>
+
+        <div class="filters-panel">
+          <select id="ai-blitz-topic-select" style="flex: 2;"></select>
+          <button id="ai-blitz-random-btn" class="btn-secondary">Случайная тема</button>
+        </div>
+
+        <div id="ai-blitz-topic-display" class="blitz-topic-card"></div>
+
+        <div class="blitz-form">
+          <label for="ai-blitz-book-select">Какую книгу ты используешь для аргумента? (для строгой сверки фактов):</label>
+          <select id="ai-blitz-book-select"></select>
+
+          <label for="ai-blitz-answer" style="margin-top: 12px;">Твой черновой аргумент + микровывод:</label>
+          <textarea id="ai-blitz-answer" rows="5" placeholder="Например: Для этой темы я возьму произведение А.И. Куприна «Чудесный доктор». В эпизоде, когда профессор Пирогов встречает Мерцалова в парке, он... Это доказывает, что..."></textarea>
+
+          <div class="builder-actions">
+            <button id="ai-blitz-check-btn" class="btn-primary">Проверить аргумент через Gemini</button>
+          </div>
+        </div>
+
+        <div id="ai-blitz-feedback"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- МОДАЛЬНОЕ ОКНО НАСТРОЕК GEMINI API -->
+  <div id="api-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Настройка Gemini API</h3>
+        <button id="close-api-modal-btn" class="icon-close" aria-label="Закрыть">✕</button>
+      </div>
+      <p class="muted small mb-16">
+        Ключ хранится только локально в твоём браузере (localStorage) и используется для генерации новых тестов и проверки свободных аргументов. Получить бесплатный ключ можно в Google AI Studio.
+      </p>
+      <div class="form-stack">
+        <label for="api-key-input">API-ключ Gemini:</label>
+        <input type="password" id="api-key-input" placeholder="AIzaSy..." autocomplete="off" />
+
+        <label for="api-model-select">Модель:</label>
+        <select id="api-model-select">
+          <option value="gemini-2.5-flash">gemini-2.5-flash (быстрая, рекомендуется)</option>
+          <option value="gemini-2.5-pro">gemini-2.5-pro (максимальная глубина)</option>
+          <option value="gemini-2.0-flash">gemini-2.0-flash (резервная)</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button id="save-api-btn" class="btn-primary">Сохранить настройки</button>
+        <button id="clear-api-btn" class="btn-secondary">Удалить ключ</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- 1. Реестр и справочники -->
+  <script src="js/registry.js"></script>
+  <script src="data/fipi-blocks.js"></script>
+  <script src="data/pairs-matrix.js"></script>
+  <script src="data/cross-quiz.js"></script>
+
+  <!-- 2. Изолированные файлы 25 произведений (подключаются автоматически по мере добавления) -->
+  <script src="data/books/01-chudesny-doktor.js"></script>
+  <script src="data/books/02-yushka.js"></script>
+  <script src="data/books/03-knopka-knopka.js"></script>
+  <script src="data/books/04-v-apteke.js"></script>
+  <script src="data/books/05-kust-sireni.js"></script>
+  <script src="data/books/06-zelenaya-lampa.js"></script>
+  <script src="data/books/07-telegramma.js"></script>
+  <script src="data/books/08-kukla.js"></script>
+  <script src="data/books/09-sudba-cheloveka.js"></script>
+  <script src="data/books/10-bednaya-liza.js"></script>
+  <script src="data/books/11-granatovy-braslet.js"></script>
+  <script src="data/books/12-alye-parusa.js"></script>
+  <script src="data/books/13-sotnikov.js"></script>
+  <script src="data/books/14-nedorosl.js"></script>
+  <script src="data/books/15-gore-ot-uma.js"></script>
+  <script src="data/books/16-groza.js"></script>
+  <script src="data/books/17-vishnevy-sad.js"></script>
+  <script src="data/books/18-mtsyri.js"></script>
+  <script src="data/books/19-kapitanskaya-dochka.js"></script>
+  <script src="data/books/20-geroy-nashego-vremeni.js"></script>
+  <script src="data/books/21-ottsy-i-deti.js"></script>
+  <script src="data/books/22-oblomov.js"></script>
+  <script src="data/books/23-mertvye-dushi.js"></script>
+  <script src="data/books/24-prestuplenie-i-nakazanie.js"></script>
+  <script src="data/books/25-voyna-i-mir.js"></script>
+  <script src="data/books/26-malenkiy-prints.js"></script>
+  <script src="data/summaries/14-nedorosl-full.js"></script>
+  <script src="data/summaries/15-gore-ot-uma-full.js"></script>
+  <script src="data/summaries/16-groza-full.js"></script>
+  <script src="data/summaries/17-vishnevy-sad-full.js"></script>
+  <script src="data/summaries/18-mtsyri-full.js"></script>
+  <script src="data/summaries/19-kapitanskaya-dochka-full.js"></script>
+  <script src="data/summaries/20-geroy-nashego-vremeni-full.js"></script>
+  <script src="data/summaries/21-ottsy-i-deti-full.js"></script>
+  <script src="data/summaries/22-oblomov-full.js"></script>
+  <script src="data/summaries/23-mertvye-dushi-full.js"></script>
+  <script src="data/summaries/24-prestuplenie-i-nakazanie-full.js"></script>
+  <script src="data/summaries/25-voyna-i-mir-full.js"></script>
+  <script src="data/summaries/26-malenkiy-prints-full.js"></script>
+
+  <!-- 3. Модули логики приложения -->
+  <script src="js/store.js"></script>
+  <script src="js/gemini-service.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/library.js"></script>
+  <script src="js/pairs.js"></script>
+  <script src="js/flashcards.js"></script>
+  <script src="js/quiz-engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
